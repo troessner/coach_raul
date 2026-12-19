@@ -57,10 +57,22 @@ const hasPhoto = src !== null;
 
 	.quote {
 		margin: 0;
-		/* Same cap as .bio. The column is ~495px now, which at this size is an
-		   85-character measure — long enough that the eye loses the line on the
-		   way back. The photo still fills the column; only the prose is capped. */
-		max-width: 46ch;
+		/* No measure cap: the quote is as wide as the photo above it, edges
+		   flush, which is the whole point of the two sitting in one card. The
+		   46ch cap that used to be here left the text visibly narrower than the
+		   photo.
+
+		   Justified, so the right edge lines up with the photo's as well as the
+		   left — and hyphenated, because justifying a column this narrow without
+		   it opens rivers of whitespace between words. The hyphenation dictionary
+		   comes from <html lang="en">, which this page already sets. The last
+		   line of each paragraph stays ragged; that is what justify does.
+
+		   Justified text is what WCAG 1.4.8 asks you to avoid, but that is a AAA
+		   criterion and this is the client's own call on her own quotes. */
+		text-align: justify;
+		-webkit-hyphens: auto;
+		hyphens: auto;
 		color: var(--muted);
 		font-size: 0.8rem;
 		line-height: 1.75;

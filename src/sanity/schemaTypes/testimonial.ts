@@ -2,7 +2,7 @@ import { defineField, defineType } from 'sanity';
 
 export const testimonial = defineType({
 	name: 'testimonial',
-	title: 'Success story',
+	title: 'Review',
 	type: 'document',
 	fields: [
 		defineField({
