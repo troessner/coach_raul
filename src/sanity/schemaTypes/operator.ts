@@ -46,6 +46,13 @@ export const operator = defineType({
 			validation: (rule) => rule.required(),
 		}),
 		defineField({
+			name: 'footerLocation',
+			title: 'Location shown in the footer',
+			description:
+				'Just the place, e.g. "Berlin, Deutschland" — the footer shows this instead of the full address. Leave it empty and the footer shows no location at all. The street and postcode above are not affected: § 5 DDG requires them on the Impressum, which is the only page that prints them.',
+			type: 'string',
+		}),
+		defineField({
 			name: 'phone',
 			title: 'Phone number',
 			description:

@@ -17,6 +17,7 @@ const operator: Operator = {
 	street: 'Beispielstraße 1',
 	city: '10115 Berlin',
 	country: 'Deutschland',
+	footerLocation: 'Berlin, Deutschland',
 	phone: '+49 30 1234567',
 	email: 'raul@example.com',
 	vatId: null,

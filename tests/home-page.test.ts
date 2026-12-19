@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import reactRenderer from '@astrojs/react/server.js';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { PageContent } from '../src/lib/sanity';
+import { whatsAppHref } from '../src/legal';
 
 /**
  * The home page renders per request now, so there is no dist/index.html to read.
@@ -50,6 +51,7 @@ const content: PageContent = {
 		street: 'Beispielstraße 1',
 		city: '10115 Berlin',
 		country: 'Deutschland',
+		footerLocation: 'Berlin, Deutschland',
 		phone: '+49 30 1234567',
 		email: 'raul@example.com',
 		vatId: null,
@@ -131,6 +133,7 @@ beforeAll(async () => {
 			bioParagraphs: [],
 			aboutHeadingLines: [],
 		},
+		operator: { ...content.operator, footerLocation: null },
 		testimonials: [{ ...content.testimonials[0], photo: null }],
 	};
 	sparseHtml = await container.renderToString(Index, { request: new Request('https://coach-raul.test/') });
@@ -227,6 +230,29 @@ describe('rendered home page', () => {
 
 		expect(labels.length).toBe(content.services.length);
 		expect(new Set(labels)).toEqual(new Set([content.settings.servicesCtaLabel]));
+	});
+
+	it('builds the footer mail and WhatsApp icons from the operator document', () => {
+		// Not `social` documents: a wa.me URL re-typed in the Studio is free to
+		// drift from the number in the Impressum, which is the mistake legal.ts
+		// exists to prevent. Both icons therefore have to be derived here.
+		const socials = html.slice(html.indexOf('<ul class="socials"'));
+
+		expect(socials).toContain(`href="mailto:${content.operator.email}"`);
+		expect(socials).toContain(`href="${whatsAppHref(content.operator.phone)}"`);
+		// Icon-only links: without these they are announced as "link".
+		expect(socials).toContain('aria-label="E-Mail"');
+		expect(socials).toContain('aria-label="WhatsApp"');
+	});
+
+	it('shows the footer location, and nothing where there is none', () => {
+		// She wants the place without the street. An operator document written
+		// before the field existed has to leave the line out rather than print
+		// an empty one.
+		const footer = html.slice(html.indexOf('id="contact"'));
+
+		expect(footer).toContain(content.operator.footerLocation);
+		expect(sparseHtml).not.toContain(content.operator.footerLocation);
 	});
 
 	it('takes the class description and button label from the CMS', () => {

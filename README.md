@@ -200,10 +200,10 @@ optional, and emits no island at all. It must be `<VisualEditing enabled={previe
 | Document       | Holds                                                                                                                                                                                                                                                                             |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `siteSettings` | Hero headline and subline (one entry per line), hero photo, button label, bio portrait, bio (rich text) and its text size, every section heading, the service and group-classes button labels, the group-classes description, optional per-section background photos, booking URL |
-| `operator`     | Legal and contact details — name, address, phone, email, VAT ID                                                                                                                                                                                                                   |
+| `operator`     | Legal and contact details — name, address, the footer's location line, phone, email, VAT ID                                                                                                                                                                                       |
 | `service`      | The four service cards — title, body, Stripe link, position                                                                                                                                                                                                                       |
 | `testimonial`  | Reviews — quote (rich text), client name, photo, position                                                                                                                                                                                                                         |
-| `social`       | Footer icons — network, accessible label, profile URL, position                                                                                                                                                                                                                   |
+| `social`       | Footer profile icons — network, accessible label, profile URL, position. The mail and WhatsApp icons beside them are built from `operator`, not from documents here                                                                                                               |
 
 ### Section backgrounds
 
@@ -270,9 +270,12 @@ So the two are deliberately split:
   the pages render around. A missing field is then a gap on the page — visible in the Studio,
   harmless to a visitor.
 - **Still throws.** The `operator` document, a missing `siteSettings` document, and an empty
-  `service` / `testimonial` / `social` list. An Impressum without an address is a missing
-  Pflichtangabe rather than a cosmetic gap, and an empty result set means a wrong dataset or an
-  unpublished document — failures worth stopping the request for.
+  `service` / `testimonial` list. An Impressum without an address is a missing Pflichtangabe
+  rather than a cosmetic gap, and an empty result set means a wrong dataset or an unpublished
+  document — failures worth stopping the request for.
+- **An empty `social` list is the exception**, since mail and WhatsApp are derived from
+  `operator` rather than stored as documents: the footer keeps those two icons, and deleting the
+  last profile is a state you pass through while swapping one network for another.
 
 `tests/home-page.test.ts` renders the page with every optional field absent, which is the case
 that used to 500.

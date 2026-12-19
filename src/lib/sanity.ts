@@ -159,6 +159,8 @@ export interface Operator {
 	street: string;
 	city: string;
 	country: string;
+	/** Optional: the footer's one-line place, in place of the legal address. */
+	footerLocation: string | null;
 	phone: string;
 	email: string;
 	vatId: string | null;
@@ -193,7 +195,7 @@ export interface PageContent {
 
 // Named once because two different fetchers ask for it: the home page pulls it
 // with the rest of the page, the legal pages pull it on its own.
-const OPERATOR_QUERY = `*[_type == "operator"][0]{name, street, city, country, phone, email, vatId}`;
+const OPERATOR_QUERY = `*[_type == "operator"][0]{name, street, city, country, "footerLocation": coalesce(footerLocation, null), phone, email, vatId}`;
 
 /**
  * Throws rather than returning null, for the same reason requireRows does.
@@ -280,6 +282,6 @@ export const getPageContent = async (preview: boolean): Promise<PageContent> => 
 		operator,
 		services: requireRows(services, 'services'),
 		testimonials: requireRows(testimonials, 'testimonials'),
-		socials: requireRows(socials, 'social profiles'),
+		socials,
 	};
 };
