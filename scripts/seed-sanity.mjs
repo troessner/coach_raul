@@ -138,6 +138,7 @@ const operator = {
 	street: 'TODO: Straße und Hausnummer',
 	city: 'TODO: PLZ Berlin',
 	country: 'Deutschland',
+	footerLocation: 'Berlin, Deutschland',
 	phone: 'TODO: Telefonnummer',
 	email: 'TODO: E-Mail-Adresse',
 	// Only if Raul is actually umsatzsteuerpflichtig — otherwise leave it unset

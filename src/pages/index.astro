@@ -54,6 +54,21 @@ const SECTIONS = [
 	{ id: 'contact', label: 'Contact' },
 ] as const;
 
+/**
+ * The footer icons: the profiles she keeps in the CMS, then mail and WhatsApp.
+ *
+ * Those two are built from the operator document rather than being `social`
+ * documents of their own, so the number behind the WhatsApp icon cannot drift
+ * from the number in the Impressum — re-typing it as a wa.me URL is exactly the
+ * mistake legal.ts exists to prevent. The order she asked for is the CMS's
+ * order first (Instagram, TikTok), then these two.
+ */
+const footerLinks = [
+	...socials,
+	{ network: 'email', label: 'E-Mail', href: `mailto:${operator.email}` },
+	{ network: 'whatsapp', label: 'WhatsApp', href: whatsAppHref(operator.phone) },
+] as const;
+
 const portraitSrc = imageUrl(settings.portraitImage, 680);
 const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitImage, w)} ${w}w`).join(', ');
 ---
@@ -198,13 +213,12 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 					<li>
 						<a href={telHref(operator.phone)}>{operator.phone}</a>
 					</li>
-					<li>
-						<a href={whatsAppHref(operator.phone)} rel="noopener noreferrer" target="_blank">
-							WhatsApp
-						</a>
-					</li>
+					<!-- The WhatsApp line that used to sit here is the icon below now.
+					     The location is deliberately not the Impressum's address: § 5
+					     DDG needs the street there, and nobody wants it in a footer. -->
+					{operator.footerLocation && <li>{operator.footerLocation}</li>}
 				</ul>
-				<SocialLinks links={socials} />
+				<SocialLinks links={footerLinks} />
 			</div>
 			<nav class="legal" aria-label="Rechtliches">
 				<a href="/impressum/">Impressum</a>
