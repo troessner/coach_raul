@@ -412,7 +412,20 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: clamp(1.5rem, 3vw, 2.5rem);
+	}
+
+	.story-grid {
 		align-items: start;
+	}
+
+	/* Each card spans three of this grid's rows and maps its own title, body and
+	   button onto them with `grid-template-rows: subgrid` (see ServiceCard).
+	   That is what lines the three up across the row: a title that wraps to
+	   three lines sets the first row's height for every card beside it, so the
+	   descriptions start together and the buttons sit on one line. The cards
+	   must stretch for it, hence no `align-items: start` here. */
+	.service-grid {
+		grid-auto-rows: auto;
 	}
 
 	/* Two up rather than four: a story is a paragraph of prose, and at a quarter
