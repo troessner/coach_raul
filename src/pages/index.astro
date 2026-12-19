@@ -43,14 +43,14 @@ const heroSrcset = [640, 1024, 1600].map((w) => `${imageUrl(settings.heroImage, 
  * nothing.
  *
  * Labels are short on purpose and separate from the section headings in the
- * CMS: "Stories" reads better here than "Success stories", and tying the two
+ * CMS: "Reviews" reads better here than "Success stories", and tying the two
  * together would mean one cannot change without the other.
  */
 const SECTIONS = [
 	{ id: 'about', label: 'About' },
 	{ id: 'services', label: 'Services' },
 	{ id: 'classes', label: 'Classes' },
-	{ id: 'stories', label: 'Stories' },
+	{ id: 'reviews', label: 'Reviews' },
 	{ id: 'contact', label: 'Contact' },
 ] as const;
 
@@ -165,7 +165,7 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 			</div>
 		</section>
 
-		<section class="section" id="stories">
+		<section class="section" id="reviews">
 			<SectionBackground image={settings.storiesBackground} />
 			<div class="shell stories">
 				<h2 class="display section-heading">{settings.storiesHeading}</h2>
