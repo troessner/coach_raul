@@ -115,6 +115,23 @@ export const siteSettings = defineType({
 			validation: (rule) => rule.required().max(40),
 		}),
 		defineField({
+			name: 'bioTextSize',
+			title: 'Bio text size',
+			description:
+				'How large the bio reads beside the portrait. The photo grows to match the text either way, so any of the three stays aligned.',
+			type: 'string',
+			initialValue: 'medium',
+			options: {
+				layout: 'radio',
+				list: [
+					{ title: 'Small', value: 'small' },
+					{ title: 'Medium', value: 'medium' },
+					{ title: 'Large', value: 'large' },
+				],
+			},
+			validation: (rule) => rule.required(),
+		}),
+		defineField({
 			name: 'aboutBackground',
 			title: 'Bio section background',
 			description:

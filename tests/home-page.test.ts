@@ -28,6 +28,7 @@ const content: PageContent = {
 		},
 		bioParagraphs: ['Hi,', "I'm Raul Payares, originally from Colombia and now based in Berlin."],
 		aboutHeadingLines: ['Meet', 'Coach Raul Payares'],
+		bioTextSize: 'medium',
 		// The common case: no section backgrounds, so every section stays on --bg.
 		aboutBackground: null,
 		servicesBackground: null,
@@ -88,6 +89,7 @@ let html = '';
 let previewHtml = '';
 let sparseHtml = '';
 let backgroundHtml = '';
+let bioSizeHtml = '';
 let response: Response;
 
 beforeAll(async () => {
@@ -137,6 +139,11 @@ beforeAll(async () => {
 		},
 	};
 	backgroundHtml = await container.renderToString(Index, { request: new Request('https://coach-raul.test/') });
+
+	// A bio size other than the fixture's, so the assertion below fails if the
+	// class is spelled out in the markup rather than read from the setting.
+	current = { ...content, settings: { ...content.settings, bioTextSize: 'small' } };
+	bioSizeHtml = await container.renderToString(Index, { request: new Request('https://coach-raul.test/') });
 	current = content;
 });
 
@@ -181,6 +188,13 @@ describe('rendered home page', () => {
 		expect(section('classes')).toContain(content.settings.classesHeading);
 		expect(section('reviews')).toContain(content.settings.storiesHeading);
 		expect(section('contact')).toContain(content.settings.connectHeading);
+	});
+
+	it('takes the bio text size from the CMS', () => {
+		// The size is a style the Studio sets, so it has to reach the markup —
+		// the stylesheet can only act on a class that is actually there.
+		expect(html).toContain('class="bio bio-medium"');
+		expect(bioSizeHtml).toContain('class="bio bio-small"');
 	});
 
 	it('renders the CMS content it was given', () => {
