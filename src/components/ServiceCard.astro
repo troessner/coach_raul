@@ -4,16 +4,18 @@ interface Props {
 	body: string;
 	/** Stripe Payment Link for this service. */
 	href: string;
+	/** Shared by every card — it lives on siteSettings, not on the service. */
+	ctaLabel: string;
 }
 
-const { title, body, href } = Astro.props;
+const { title, body, href, ctaLabel } = Astro.props;
 ---
 
 <article class="card">
 	<h3 class="title">{title}</h3>
 	<p class="body">{body}</p>
 	<a class="cta" href={href}>
-		Get started
+		{ctaLabel}
 	</a>
 </article>
 

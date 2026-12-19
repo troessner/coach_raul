@@ -139,7 +139,11 @@ export interface SiteSettings {
 	classesBackground: SanityImageSource | null;
 	storiesBackground: SanityImageSource | null;
 	servicesHeading: string;
+	servicesCtaLabel: string;
 	classesHeading: string;
+	/** Both fall back in the query to the copy that was hardcoded before them. */
+	classesBody: string;
+	classesCtaLabel: string;
 	storiesHeading: string;
 	connectHeading: string;
 	bookingUrl: string;
@@ -248,7 +252,10 @@ export const getPageContent = async (preview: boolean): Promise<PageContent> => 
 				classesBackground,
 				storiesBackground,
 				servicesHeading,
+				"servicesCtaLabel": coalesce(servicesCtaLabel, "Get started"),
 				classesHeading,
+				"classesBody": coalesce(classesBody, "Pick a time that suits you and book the slot — no account, no sign-up form. Booking opens in a new tab."),
+				"classesCtaLabel": coalesce(classesCtaLabel, "Book a class"),
 				storiesHeading,
 				connectHeading,
 				bookingUrl
