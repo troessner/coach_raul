@@ -39,7 +39,7 @@ not a move to another platform.
 - [x] Hero with headline, subline and primary CTA
 - [x] "Meet Coach Raul Payares" bio section
 - [x] Four service cards (Personal Training, Nutrition, Mindset, 90-Day Challenge)
-- [x] Success stories grid (4 testimonials)
+- [x] Reviews grid (4 testimonials)
 - [x] Footer with logo, "Stay connected", social icons and legal links
 - [x] Group classes section linking out to Cal.com booking — link still the seeded `example.com` placeholder
 - [x] Impressum and Datenschutzerklärung (German, as the law requires) — details still placeholders
@@ -202,7 +202,7 @@ optional, and emits no island at all. It must be `<VisualEditing enabled={previe
 | `siteSettings` | Hero headline and subline (one entry per line), hero photo, button label, bio portrait, bio (rich text) and its text size, every section heading, the service and group-classes button labels, the group-classes description, optional per-section background photos, booking URL |
 | `operator`     | Legal and contact details — name, address, phone, email, VAT ID                                                                                                                                                                                                                   |
 | `service`      | The four service cards — title, body, Stripe link, position                                                                                                                                                                                                                       |
-| `testimonial`  | Success stories — quote (rich text), client name, photo, position                                                                                                                                                                                                                 |
+| `testimonial`  | Reviews — quote (rich text), client name, photo, position                                                                                                                                                                                                                         |
 | `social`       | Footer icons — network, accessible label, profile URL, position                                                                                                                                                                                                                   |
 
 ### Section backgrounds
