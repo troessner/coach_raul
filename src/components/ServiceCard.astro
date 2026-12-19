@@ -18,10 +18,19 @@ const { title, body, href } = Astro.props;
 </article>
 
 <style>
+	/* Three rows borrowed from .service-grid, so title, body and button line up
+	   with the other cards' instead of each card stacking on its own. The span
+	   has to match the number of children. Without subgrid support the rule is
+	   dropped and the card falls back to a plain auto-row grid — ragged, which
+	   is what it looked like before, rather than broken.
+
+	   `row-gap` is the card's own: inherited, it would be the grid's 2.5rem
+	   between a title and its description. */
 	.card {
-		display: flex;
-		flex-direction: column;
-		gap: 1.5rem;
+		display: grid;
+		grid-row: span 3;
+		grid-template-rows: subgrid;
+		row-gap: 1.5rem;
 	}
 
 	.title {
@@ -36,14 +45,16 @@ const { title, body, href } = Astro.props;
 
 	.body {
 		margin: 0;
-		flex: 1;
 		color: var(--muted);
 		font-size: 0.82rem;
 		line-height: 1.75;
 	}
 
+	/* Top of the third row, full width: the row's top edge is shared, so every
+	   button starts on the same line. */
 	.cta {
-		align-self: stretch;
+		align-self: start;
+		justify-self: stretch;
 		text-align: center;
 	}
 </style>
