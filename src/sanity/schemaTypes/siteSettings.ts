@@ -103,7 +103,7 @@ export const siteSettings = defineType({
 		}),
 		defineField({
 			name: 'storiesHeading',
-			title: 'Success stories section heading',
+			title: 'Reviews section heading',
 			type: 'string',
 			validation: (rule) => rule.required().max(40),
 		}),
@@ -140,9 +140,9 @@ export const siteSettings = defineType({
 		}),
 		defineField({
 			name: 'storiesBackground',
-			title: 'Success stories section background',
+			title: 'Reviews section background',
 			description:
-				'Optional — behind the client stories. Leave it empty and the section stays plain black. The photo is darkened heavily so the text over it stays readable, so pick something with shape rather than detail. At least 1600px on the long edge; it is cropped to fill, so keep the subject near the centre.',
+				'Optional — behind the client reviews. Leave it empty and the section stays plain black. The photo is darkened heavily so the text over it stays readable, so pick something with shape rather than detail. At least 1600px on the long edge; it is cropped to fill, so keep the subject near the centre.',
 			type: 'image',
 			options: { hotspot: true },
 		}),

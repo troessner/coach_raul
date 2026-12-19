@@ -179,7 +179,7 @@ describe('rendered home page', () => {
 		expect(section('about')).toContain(content.settings.aboutHeadingLines[1]);
 		expect(section('services')).toContain(content.settings.servicesHeading);
 		expect(section('classes')).toContain(content.settings.classesHeading);
-		expect(section('stories')).toContain(content.settings.storiesHeading);
+		expect(section('reviews')).toContain(content.settings.storiesHeading);
 		expect(section('contact')).toContain(content.settings.connectHeading);
 	});
 
@@ -373,7 +373,7 @@ describe('section jump links', () => {
 	};
 
 	it('offers a link to every section', () => {
-		expect(navLinks()).toEqual(['about', 'services', 'classes', 'stories', 'contact']);
+		expect(navLinks()).toEqual(['about', 'services', 'classes', 'reviews', 'contact']);
 	});
 
 	it('points every link at a target that exists on the page', () => {
@@ -420,7 +420,7 @@ describe('section backgrounds', () => {
 
 	it('leaves the other sections untouched', () => {
 		// Proves each section reads its own field rather than one shared flag.
-		for (const id of ['services', 'classes', 'stories']) {
+		for (const id of ['services', 'classes', 'reviews']) {
 			expect(section(backgroundHtml, id)).not.toMatch(/<img[^>]*class="[^"]*section-photo/);
 		}
 	});
