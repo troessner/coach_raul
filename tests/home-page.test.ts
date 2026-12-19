@@ -35,7 +35,12 @@ const content: PageContent = {
 		classesBackground: null,
 		storiesBackground: null,
 		servicesHeading: 'Service',
+		// Deliberately not the query's fallback: a label left hardcoded in the
+		// markup would match that and pass.
+		servicesCtaLabel: 'Start now',
 		classesHeading: 'Group classes',
+		classesBody: 'Pick a time that suits you and book the slot.',
+		classesCtaLabel: 'Reserve a spot',
 		storiesHeading: 'Success stories',
 		connectHeading: 'Stay connected',
 		bookingUrl: 'https://example.com/pending-cal-com-event',
@@ -212,6 +217,26 @@ describe('rendered home page', () => {
 		// lands as a bare iframe, this is meant to fail.
 		expect(html).toContain('id="classes"');
 		expect(html).not.toMatch(/<iframe/);
+	});
+
+	it('labels every service button from the CMS', () => {
+		// One setting, four cards: the loop has to pass it down rather than each
+		// card carrying the word in its own markup.
+		const section = html.slice(html.indexOf('id="services"'), html.indexOf('id="classes"'));
+		const labels = [...section.matchAll(/<a\b[^>]*class="cta"[^>]*>([^<]*)</g)].map((m) => m[1].trim());
+
+		expect(labels.length).toBe(content.services.length);
+		expect(new Set(labels)).toEqual(new Set([content.settings.servicesCtaLabel]));
+	});
+
+	it('takes the class description and button label from the CMS', () => {
+		// The same data-flow check as the URL below, for the two strings that
+		// were written into the markup until Raul asked to edit them: hardcoded
+		// copy renders perfectly and ignores every edit made in the Studio.
+		const section = html.slice(html.indexOf('id="classes"'), html.indexOf('id="reviews"'));
+
+		expect(section).toContain(content.settings.classesBody);
+		expect(section).toContain(content.settings.classesCtaLabel);
 	});
 
 	it('points the class CTA at the booking URL from the CMS, in a new tab', () => {

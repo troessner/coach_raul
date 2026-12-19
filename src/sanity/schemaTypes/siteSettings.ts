@@ -102,6 +102,29 @@ export const siteSettings = defineType({
 			validation: (rule) => rule.required().max(40),
 		}),
 		defineField({
+			name: 'servicesCtaLabel',
+			title: 'Service card button label',
+			description:
+				'One label for all four cards — the link behind it is per service. Leave it empty and the buttons read "Get started".',
+			type: 'string',
+			validation: (rule) => rule.max(30),
+		}),
+		defineField({
+			name: 'classesBody',
+			title: 'Group classes description',
+			description:
+				'The paragraph under the heading, above the button. Leave it empty and the sentence that is on the site today stays.',
+			type: 'text',
+			rows: 3,
+		}),
+		defineField({
+			name: 'classesCtaLabel',
+			title: 'Group classes button label',
+			description: 'Leave it empty and the button reads "Book a class".',
+			type: 'string',
+			validation: (rule) => rule.max(30),
+		}),
+		defineField({
 			name: 'storiesHeading',
 			title: 'Reviews section heading',
 			type: 'string',

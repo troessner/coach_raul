@@ -102,7 +102,11 @@ const siteSettings = {
 	heroCtaLabel: 'Sign up now',
 	aboutHeadingLines: ['Meet', 'Coach Raul Payares'],
 	servicesHeading: 'Service',
+	servicesCtaLabel: 'Get started',
 	classesHeading: 'Group classes',
+	classesBody:
+		'Pick a time that suits you and book the slot — no account, no sign-up form. Booking opens in a new tab.',
+	classesCtaLabel: 'Book a class',
 	storiesHeading: 'Success stories',
 	connectHeading: 'Stay connected',
 	bioParagraphs: toBlocks(
