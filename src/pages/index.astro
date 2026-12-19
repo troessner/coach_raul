@@ -116,7 +116,7 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 						class="portrait"
 						src={portraitSrc}
 						srcset={portraitSrcset}
-						sizes="(max-width: 860px) 80vw, 340px"
+						sizes="(max-width: 860px) 80vw, 420px"
 						alt={settings.portraitImage?.alt ?? ''}
 						width="340"
 						height="453"
@@ -135,7 +135,7 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 					</h2>
 					<!-- set:html, because the bio is rendered Portable Text rather than a
 				     list of strings. renderRichText escapes the text it emits. -->
-					<div class="bio" set:html={renderRichText(settings.bioParagraphs)} />
+					<div class={`bio bio-${settings.bioTextSize}`} set:html={renderRichText(settings.bioParagraphs)} />
 				</div>
 			</div>
 		</section>
@@ -329,29 +329,58 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 	/* ---------- about ---------- */
 	.about {
 		display: grid;
-		grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+		/* 420 rather than 340: the photo is stretched to the text's height below,
+		   and at this width the resulting box is close to the portrait's own 3:4,
+		   so `cover` trims a little off the sides instead of half the frame. */
+		grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
 		gap: clamp(2rem, 6vw, 5rem);
 		padding-block: clamp(4rem, 11vw, 8rem);
+		align-items: stretch;
 	}
 
+	/* The photo takes the row's height, which is the text's height — so the two
+	   columns start and end together whatever the bio's length or size setting.
+	   Fixing it to 3:4 instead is what left the text running past its bottom.
+	   `height: 100%` resolves against the grid area, which grid has sized by
+	   then; the width/height attributes stay for the intrinsic ratio. */
 	.portrait {
 		width: 100%;
-		height: auto;
-		aspect-ratio: 3 / 4;
+		height: 100%;
 		object-fit: cover;
+		align-self: stretch;
+	}
+
+	/* The "box": heading and bio read as one panel beside the photo rather than
+	   two things that happen to be stacked. */
+	.about-text {
+		border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+		padding: clamp(1.5rem, 3vw, 2.5rem);
 	}
 
 	.about-heading {
 		text-align: right;
+		/* Smaller than --section-heading's scale: at 4.25rem this wraps to four
+		   lines and owns the section on its own. */
+		font-size: clamp(1.75rem, 4vw, 3rem);
 	}
 
 	.bio {
-		margin-top: 2.25rem;
+		margin-top: 1.75rem;
 		max-width: 46ch;
 		margin-left: auto;
 		color: var(--accent);
-		font-size: 0.82rem;
-		line-height: 1.8;
+		font-size: var(--bio-size, 0.82rem);
+		line-height: 1.75;
+	}
+
+	/* Set in the Studio. Three steps rather than a number field: any of them
+	   stays aligned, and none of them can be typed into illegibility. */
+	.bio-small {
+		--bio-size: 0.74rem;
+	}
+
+	.bio-large {
+		--bio-size: 0.95rem;
 	}
 
 	/* :global, because scoped styles are applied at compile time and this markup
@@ -496,8 +525,12 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 			grid-template-columns: minmax(0, 1fr);
 		}
 
+		/* One column here: nothing to match heights with, so the photo goes back
+		   to its own shape instead of stretching to whatever the bio needs. */
 		.portrait {
 			max-width: 320px;
+			height: auto;
+			aspect-ratio: 3 / 4;
 		}
 
 		.about-heading,

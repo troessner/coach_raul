@@ -197,13 +197,13 @@ optional, and emits no island at all. It must be `<VisualEditing enabled={previe
 
 ### What is editable
 
-| Document       | Holds                                                                                                                                                                               |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `siteSettings` | Hero headline and subline (one entry per line), hero photo, button label, bio portrait, bio (rich text), every section heading, optional per-section background photos, booking URL |
-| `operator`     | Legal and contact details — name, address, phone, email, VAT ID                                                                                                                     |
-| `service`      | The four service cards — title, body, Stripe link, position                                                                                                                         |
-| `testimonial`  | Success stories — quote (rich text), client name, photo, position                                                                                                                   |
-| `social`       | Footer icons — network, accessible label, profile URL, position                                                                                                                     |
+| Document       | Holds                                                                                                                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `siteSettings` | Hero headline and subline (one entry per line), hero photo, button label, bio portrait, bio (rich text) and its text size, every section heading, optional per-section background photos, booking URL |
+| `operator`     | Legal and contact details — name, address, phone, email, VAT ID                                                                                                                                       |
+| `service`      | The four service cards — title, body, Stripe link, position                                                                                                                                           |
+| `testimonial`  | Success stories — quote (rich text), client name, photo, position                                                                                                                                     |
+| `social`       | Footer icons — network, accessible label, profile URL, position                                                                                                                                       |
 
 ### Section backgrounds
 
