@@ -35,6 +35,7 @@
     "@astrojs/check": "^0.9.12",
     "@portabletext/types": "^4.0.2",
     "@types/node": "^26.6.6",
+    "@vercel/stega": "^1.1.0",
     "prettier": "^3.9.10",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3",

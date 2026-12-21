@@ -1,4 +1,6 @@
 ---
+import { stegaClean } from '@sanity/client/stega';
+
 /**
  * One glyph per network, inlined rather than imported: four icon requests on a
  * page that otherwise makes none, for 400 bytes of path data each.
@@ -35,23 +37,42 @@ const icons = {
 } as const;
 
 interface Props {
-	/** Readonly so callers can declare their list with `as const` and keep `network` narrow. */
-	links: readonly { network: keyof typeof icons; label: string; href: string }[];
+	/** `network` is whatever the CMS holds — iconFor below is what validates it. */
+	links: readonly { network: string; label: string; href: string }[];
 }
 
 const { links } = Astro.props;
+
+/**
+ * In preview every string from the CMS carries an invisible document and field
+ * id, which is what lets the Presentation overlay make rendered text
+ * click-to-edit. A key is the one place that is not harmless: "instagram" plus
+ * 160 invisible characters misses this map, and reading `.box` off the miss
+ * took the whole draft render down — a blank Presentation pane and "unable to
+ * connect to visual editing", for a document that was perfectly fine.
+ *
+ * Unknown networks are skipped rather than thrown on. A value this map has no
+ * glyph for is one missing icon; it is not worth the page.
+ */
+const iconFor = (network: string) => icons[stegaClean(network) as keyof typeof icons] ?? null;
 ---
 
 <ul class="socials">
-	{links.map(({ network, label, href }) => (
-		<li>
-			<a href={href} aria-label={label} rel="noopener noreferrer" target="_blank">
-				<svg viewBox={icons[network].box} aria-hidden="true" focusable="false">
-					<path d={icons[network].d} />
-				</svg>
-			</a>
-		</li>
-	))}
+	{links.map(({ network, label, href }) => {
+		const icon = iconFor(network);
+
+		return (
+			icon && (
+				<li>
+					<a href={href} aria-label={label} rel="noopener noreferrer" target="_blank">
+						<svg viewBox={icon.box} aria-hidden="true" focusable="false">
+							<path d={icon.d} />
+						</svg>
+					</a>
+				</li>
+			)
+		);
+	})}
 </ul>
 
 <style>

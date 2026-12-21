@@ -3,7 +3,6 @@ import { createClient, type SanityClient } from '@sanity/client';
 // that is not going away.
 import { createImageUrlBuilder, type SanityImageSource } from '@sanity/image-url';
 import type { RichText } from './richText';
-import type { FontChoice, SizeChoice } from './typography';
 
 /**
  * Two clients, one difference that matters: which documents they can see.
@@ -139,11 +138,16 @@ export interface SiteSettings {
 	 *
 	 * `bodySize` also reads the `bioTextSize` field it replaced, so a step
 	 * already chosen there survives instead of silently resetting to medium.
+	 *
+	 * Typed as plain strings, not as the unions they are chosen from. In preview
+	 * every one of them comes back with an invisible stega payload appended, so
+	 * a union here is a promise the runtime does not keep — which is how a key
+	 * that missed its lookup reached production. Go through typography.ts.
 	 */
-	headingFont: FontChoice;
-	headingSize: SizeChoice;
-	bodyFont: FontChoice;
-	bodySize: SizeChoice;
+	headingFont: string;
+	headingSize: string;
+	bodyFont: string;
+	bodySize: string;
 	/** Optional per-section backgrounds. Absent means the section stays on --bg. */
 	aboutBackground: SanityImageSource | null;
 	servicesBackground: SanityImageSource | null;
@@ -191,7 +195,9 @@ export interface Testimonial {
 }
 
 export interface Social {
-	network: 'facebook' | 'x' | 'instagram' | 'tiktok';
+	/** One of the keys SocialLinks draws, plus a stega payload in preview. It
+	 *  resolves the glyph itself and skips a network it has none for. */
+	network: string;
 	label: string;
 	href: string;
 }
