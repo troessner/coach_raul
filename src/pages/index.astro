@@ -76,6 +76,12 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 <Layout
 	title="Coach Raul Payares — Get Stronger. Get Healthier."
 	description="Personal training, nutrition and mindset coaching in Berlin. 15+ years helping people build a stronger body and a stronger mind."
+	typography={{
+		headingFont: settings.headingFont,
+		headingSize: settings.headingSize,
+		bodyFont: settings.bodyFont,
+		bodySize: settings.bodySize,
+	}}
 >
 	<header class="hero">
 		<!-- No width/height: .hero-photo is absolutely positioned and fills the
@@ -150,7 +156,7 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 					</h2>
 					<!-- set:html, because the bio is rendered Portable Text rather than a
 				     list of strings. renderRichText escapes the text it emits. -->
-					<div class={`bio bio-${settings.bioTextSize}`} set:html={renderRichText(settings.bioParagraphs)} />
+					<div class="bio" set:html={renderRichText(settings.bioParagraphs)} />
 				</div>
 			</div>
 		</section>
@@ -313,12 +319,12 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 	}
 
 	.hero-title {
-		font-size: clamp(2.6rem, 8vw, 5.25rem);
+		font-size: calc(clamp(2.6rem, 8vw, 5.25rem) * var(--heading-scale));
 	}
 
 	.hero-sub {
 		margin: 1.5rem 0 2.25rem;
-		font-size: clamp(0.9rem, 2vw, 1.05rem);
+		font-size: calc(clamp(0.9rem, 2vw, 1.05rem) * var(--body-scale));
 		font-weight: 300;
 		line-height: 1.6;
 	}
@@ -372,8 +378,9 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 	.about-heading {
 		text-align: right;
 		/* Smaller than --section-heading's scale: at 4.25rem this wraps to four
-		   lines and owns the section on its own. */
-		font-size: clamp(1.75rem, 4vw, 3rem);
+		   lines and owns the section on its own. The Studio's size step
+		   multiplies the whole clamp, so it still shrinks on a phone. */
+		font-size: calc(clamp(1.75rem, 4vw, 3rem) * var(--heading-scale));
 	}
 
 	.bio {
@@ -381,18 +388,8 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 		max-width: 46ch;
 		margin-left: auto;
 		color: var(--accent);
-		font-size: var(--bio-size, 0.82rem);
+		font-size: calc(0.82rem * var(--body-scale));
 		line-height: 1.75;
-	}
-
-	/* Set in the Studio. Three steps rather than a number field: any of them
-	   stays aligned, and none of them can be typed into illegibility. */
-	.bio-small {
-		--bio-size: 0.74rem;
-	}
-
-	.bio-large {
-		--bio-size: 0.95rem;
 	}
 
 	/* :global, because scoped styles are applied at compile time and this markup
@@ -461,7 +458,7 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 		max-width: 46ch;
 		margin: 0 0 2.25rem;
 		color: var(--muted);
-		font-size: 0.82rem;
+		font-size: calc(0.82rem * var(--body-scale));
 		line-height: 1.75;
 	}
 
@@ -539,7 +536,7 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 	}
 
 	.footer-heading {
-		font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+		font-size: calc(clamp(1.5rem, 3.5vw, 2.1rem) * var(--heading-scale));
 		color: var(--accent);
 		margin-bottom: 1.25rem;
 	}

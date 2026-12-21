@@ -3,14 +3,18 @@
 // the design uses: weight 100-900 and width 62-125%.
 import '@fontsource-variable/archivo/standard.css';
 
+import { typographyStyle, type Typography } from '../lib/typography';
+
 interface Props {
 	title: string;
 	description: string;
 	/** The legal pages are German; everything else is English. */
 	lang?: string;
+	/** From the CMS. Omitted — on the legal pages — :root's defaults stand. */
+	typography?: Typography;
 }
 
-const { title, description, lang = 'en' } = Astro.props;
+const { title, description, lang = 'en', typography } = Astro.props;
 
 // Astro.site comes from astro.config.mjs. Without it there is no absolute URL
 // to put in either of these, and both have to be absolute.
@@ -18,7 +22,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} style={typography && typographyStyle(typography)}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,6 +43,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
 <style is:global>
 	:root {
+		/* Overridden per page by the style attribute on <html>, which is where
+		   the Studio's choices arrive. These are the fallback — and what the
+		   legal pages, which read no site settings, actually use. */
+		--font-heading: 'Archivo Variable', system-ui, sans-serif;
+		--font-body: 'Archivo Variable', system-ui, sans-serif;
+		--heading-scale: 1;
+		--body-scale: 1;
 		--bg: #000000;
 		--fg: #ffffff;
 		--muted: #9d9d9d;
@@ -67,7 +78,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 		margin: 0;
 		background: var(--bg);
 		color: var(--fg);
-		font-family: 'Archivo Variable', system-ui, sans-serif;
+		font-family: var(--font-body);
 		font-size: 15px;
 		line-height: 1.65;
 		-webkit-font-smoothing: antialiased;
@@ -90,6 +101,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 	/* Wide, light, all-caps — the display face every section heading uses. */
 	.display {
 		margin: 0;
+		font-family: var(--font-heading);
 		font-weight: 300;
 		font-variation-settings: 'wdth' 118;
 		text-transform: uppercase;
@@ -98,7 +110,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 	}
 
 	.section-heading {
-		font-size: clamp(2.25rem, 6vw, 4.25rem);
+		font-size: calc(clamp(2.25rem, 6vw, 4.25rem) * var(--heading-scale));
 	}
 
 	.shell {

@@ -1,6 +1,30 @@
 import { defineField, defineType } from 'sanity';
 
 /**
+ * Shared by every typeface field. The values are the keys of FONT_STACKS in
+ * src/lib/typography.ts — adding one here without adding it there renders the
+ * brand face, which is the fallback.
+ */
+const FONT_OPTIONS = {
+	layout: 'radio' as const,
+	list: [
+		{ title: 'Brand (Archivo)', value: 'brand' },
+		{ title: 'System sans', value: 'system' },
+		{ title: 'Serif', value: 'serif' },
+		{ title: 'Monospace', value: 'mono' },
+	],
+};
+
+const SIZE_OPTIONS = {
+	layout: 'radio' as const,
+	list: [
+		{ title: 'Small', value: 'small' },
+		{ title: 'Medium', value: 'medium' },
+		{ title: 'Large', value: 'large' },
+	],
+};
+
+/**
  * The one-off copy on the home page. A singleton: sanity.config.ts pins it to
  * the document id "siteSettings" so there can only ever be one.
  *
@@ -138,21 +162,38 @@ export const siteSettings = defineType({
 			validation: (rule) => rule.required().max(40),
 		}),
 		defineField({
-			name: 'bioTextSize',
-			title: 'Bio text size',
+			name: 'headingFont',
+			title: 'Heading typeface',
 			description:
-				'How large the bio reads beside the portrait. The photo grows to match the text either way, so any of the three stays aligned.',
+				"Every heading on the page, from the hero down to the footer. The four are the brand face and three the visitor's computer already has, so none of them has to be downloaded. Ask for a different one and it is a two-line change.",
+			type: 'string',
+			initialValue: 'brand',
+			options: FONT_OPTIONS,
+		}),
+		defineField({
+			name: 'headingSize',
+			title: 'Heading size',
+			description: 'Scales every heading together. They keep shrinking on narrow screens whichever step you pick.',
 			type: 'string',
 			initialValue: 'medium',
-			options: {
-				layout: 'radio',
-				list: [
-					{ title: 'Small', value: 'small' },
-					{ title: 'Medium', value: 'medium' },
-					{ title: 'Large', value: 'large' },
-				],
-			},
-			validation: (rule) => rule.required(),
+			options: SIZE_OPTIONS,
+		}),
+		defineField({
+			name: 'bodyFont',
+			title: 'Body typeface',
+			description: 'Everything that is not a heading: the bio, the service cards, the reviews, the footer.',
+			type: 'string',
+			initialValue: 'brand',
+			options: FONT_OPTIONS,
+		}),
+		defineField({
+			name: 'bodySize',
+			title: 'Body text size',
+			description:
+				'Scales the reading text. Buttons and the menu keep their size — theirs is layout rather than reading comfort, and a menu a fifth larger wraps onto two lines over the hero.',
+			type: 'string',
+			initialValue: 'medium',
+			options: SIZE_OPTIONS,
 		}),
 		defineField({
 			name: 'aboutBackground',
