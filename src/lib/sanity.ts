@@ -3,6 +3,7 @@ import { createClient, type SanityClient } from '@sanity/client';
 // that is not going away.
 import { createImageUrlBuilder, type SanityImageSource } from '@sanity/image-url';
 import type { RichText } from './richText';
+import type { FontChoice, SizeChoice } from './typography';
 
 /**
  * Two clients, one difference that matters: which documents they can see.
@@ -131,8 +132,18 @@ export interface SiteSettings {
 	/** Rich text, or the plain strings pre-migration documents still hold. */
 	bioParagraphs: RichText;
 	aboutHeadingLines: string[];
-	/** Chosen in the Studio; 'medium' is what documents written before it read as. */
-	bioTextSize: 'small' | 'medium' | 'large';
+	/**
+	 * Typography chosen in the Studio, for the page's two text roles. The query
+	 * coalesces each to its default, and typography.ts falls back again for a
+	 * value that is no longer on the list.
+	 *
+	 * `bodySize` also reads the `bioTextSize` field it replaced, so a step
+	 * already chosen there survives instead of silently resetting to medium.
+	 */
+	headingFont: FontChoice;
+	headingSize: SizeChoice;
+	bodyFont: FontChoice;
+	bodySize: SizeChoice;
 	/** Optional per-section backgrounds. Absent means the section stays on --bg. */
 	aboutBackground: SanityImageSource | null;
 	servicesBackground: SanityImageSource | null;
@@ -248,7 +259,10 @@ export const getPageContent = async (preview: boolean): Promise<PageContent> => 
 				portraitImage,
 				"bioParagraphs": coalesce(bioParagraphs, []),
 				"aboutHeadingLines": coalesce(aboutHeadingLines, []),
-				"bioTextSize": coalesce(bioTextSize, "medium"),
+				"headingFont": coalesce(headingFont, "brand"),
+				"headingSize": coalesce(headingSize, "medium"),
+				"bodyFont": coalesce(bodyFont, "brand"),
+				"bodySize": coalesce(bodySize, bioTextSize, "medium"),
 				aboutBackground,
 				servicesBackground,
 				classesBackground,

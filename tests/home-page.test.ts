@@ -29,7 +29,10 @@ const content: PageContent = {
 		},
 		bioParagraphs: ['Hi,', "I'm Raul Payares, originally from Colombia and now based in Berlin."],
 		aboutHeadingLines: ['Meet', 'Coach Raul Payares'],
-		bioTextSize: 'medium',
+		headingFont: 'brand',
+		headingSize: 'medium',
+		bodyFont: 'brand',
+		bodySize: 'medium',
 		// The common case: no section backgrounds, so every section stays on --bg.
 		aboutBackground: null,
 		servicesBackground: null,
@@ -96,7 +99,7 @@ let html = '';
 let previewHtml = '';
 let sparseHtml = '';
 let backgroundHtml = '';
-let bioSizeHtml = '';
+let typographyHtml = '';
 let response: Response;
 
 beforeAll(async () => {
@@ -148,10 +151,13 @@ beforeAll(async () => {
 	};
 	backgroundHtml = await container.renderToString(Index, { request: new Request('https://coach-raul.test/') });
 
-	// A bio size other than the fixture's, so the assertion below fails if the
-	// class is spelled out in the markup rather than read from the setting.
-	current = { ...content, settings: { ...content.settings, bioTextSize: 'small' } };
-	bioSizeHtml = await container.renderToString(Index, { request: new Request('https://coach-raul.test/') });
+	// Typography other than the fixture's, so the assertion below fails if any
+	// of it is spelled into the stylesheet rather than read from the setting.
+	current = {
+		...content,
+		settings: { ...content.settings, bodySize: 'small', bodyFont: 'serif', headingSize: 'large' },
+	};
+	typographyHtml = await container.renderToString(Index, { request: new Request('https://coach-raul.test/') });
 	current = content;
 });
 
@@ -198,11 +204,16 @@ describe('rendered home page', () => {
 		expect(section('contact')).toContain(content.settings.connectHeading);
 	});
 
-	it('takes the bio text size from the CMS', () => {
-		// The size is a style the Studio sets, so it has to reach the markup —
-		// the stylesheet can only act on a class that is actually there.
-		expect(html).toContain('class="bio bio-medium"');
-		expect(bioSizeHtml).toContain('class="bio bio-small"');
+	it('takes the typography from the CMS, on the element everything inherits from', () => {
+		// The stylesheet can only act on custom properties that actually reach
+		// the page, and <html> is what makes them reach every section at once
+		// rather than the one block they were set on.
+		expect(html).toContain("--font-body: 'Archivo Variable'");
+		expect(html).toContain('--body-scale: 1');
+
+		expect(typographyHtml).toMatch(/<html[^>]*--font-body: Georgia/);
+		expect(typographyHtml).toMatch(/<html[^>]*--body-scale: 0\.85/);
+		expect(typographyHtml).toMatch(/<html[^>]*--heading-scale: 1\.2/);
 	});
 
 	it('renders the CMS content it was given', () => {
