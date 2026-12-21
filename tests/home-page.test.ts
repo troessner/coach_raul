@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import reactRenderer from '@astrojs/react/server.js';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { PageContent } from '../src/lib/sanity';
+import { vercelStegaCombine } from '@vercel/stega';
 import { whatsAppHref } from '../src/legal';
 
 /**
@@ -100,6 +101,7 @@ let previewHtml = '';
 let sparseHtml = '';
 let backgroundHtml = '';
 let typographyHtml = '';
+let stegaHtml = '';
 let response: Response;
 
 beforeAll(async () => {
@@ -158,6 +160,21 @@ beforeAll(async () => {
 		settings: { ...content.settings, bodySize: 'small', bodyFont: 'serif', headingSize: 'large' },
 	};
 	typographyHtml = await container.renderToString(Index, { request: new Request('https://coach-raul.test/') });
+
+	// What the draft client actually returns in preview: every string carries an
+	// invisible document and field id. The page has to survive it — and a value
+	// it uses as a key has to be cleaned before the lookup.
+	const encoded = (value: string) => vercelStegaCombine(value, { origin: 'sanity.io', href: '/studio' });
+
+	current = {
+		...content,
+		settings: { ...content.settings, bodyFont: encoded('serif'), bodySize: encoded('large') },
+		socials: [
+			{ ...content.socials[0], network: encoded('instagram') },
+			{ ...content.socials[0], network: 'myspace', label: 'MySpace' },
+		],
+	};
+	stegaHtml = await container.renderToString(Index, { request: new Request('https://coach-raul.test/') });
 	current = content;
 });
 
@@ -241,6 +258,33 @@ describe('rendered home page', () => {
 
 		expect(labels.length).toBe(content.services.length);
 		expect(new Set(labels)).toEqual(new Set([content.settings.servicesCtaLabel]));
+	});
+
+	it('survives the invisible ids the draft client adds to every string', () => {
+		// The failure this exists for: `icons[network]` missed on a key carrying a
+		// stega payload, reading `.box` off the miss threw, and the whole draft
+		// render died — a blank Presentation pane and "unable to connect to
+		// visual editing" for a document that was perfectly fine.
+		expect(stegaHtml).toContain('</html>');
+
+		const socials = stegaHtml.slice(stegaHtml.indexOf('<ul class="socials"'));
+		// The Instagram glyph as the ordinary render draws it: the fixture has one
+		// profile, so it is the first path in that list.
+		const instagramPath = html.slice(html.indexOf('<ul class="socials"')).match(/<path d="([^"]+)"/)?.[1];
+
+		// The encoded network still finds its glyph; the unknown one is skipped
+		// rather than rendered as an empty circle or thrown on.
+		expect(instagramPath).toBeTruthy();
+		expect(socials).toContain(instagramPath);
+		expect(socials.slice(0, socials.indexOf('</ul>')).match(/<svg/g) ?? []).toHaveLength(3);
+	});
+
+	it('reads a stega-encoded typography choice as the choice it encodes', () => {
+		// Not merely "does not crash": an uncleaned key falls through to the
+		// brand face, so preview would silently show a different font from the
+		// published page it is previewing.
+		expect(stegaHtml).toMatch(/<html[^>]*--font-body: Georgia/);
+		expect(stegaHtml).toMatch(/<html[^>]*--body-scale: 1\.2/);
 	});
 
 	it('builds the footer mail and WhatsApp icons from the operator document', () => {

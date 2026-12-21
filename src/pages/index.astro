@@ -8,6 +8,7 @@ import SectionBackground from '../components/SectionBackground.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import Testimonial from '../components/Testimonial.astro';
+import { stegaClean } from '@sanity/client/stega';
 import { telHref, whatsAppHref } from '../legal';
 import { CONTENT_CACHE, setPageHeaders } from '../lib/headers';
 import { renderRichText } from '../lib/richText';
@@ -63,10 +64,22 @@ const SECTIONS = [
  * mistake legal.ts exists to prevent. The order she asked for is the CMS's
  * order first (Instagram, TikTok), then these two.
  */
+/**
+ * Cleaned for the links, not for the text. In preview every string carries an
+ * invisible document id, and `tel:` keeps everything that is not whitespace —
+ * so the dialled number would carry 160 invisible characters. wa.me survives it
+ * by accident, because it keeps only digits. The visible number below stays
+ * encoded: that is what makes it click-to-edit in the Presentation overlay.
+ *
+ * `email` and `href` are not encoded at all — the client's stega filter skips
+ * those field names, and any value that parses as a URL.
+ */
+const phone = stegaClean(operator.phone);
+
 const footerLinks = [
 	...socials,
 	{ network: 'email', label: 'E-Mail', href: `mailto:${operator.email}` },
-	{ network: 'whatsapp', label: 'WhatsApp', href: whatsAppHref(operator.phone) },
+	{ network: 'whatsapp', label: 'WhatsApp', href: whatsAppHref(phone) },
 ] as const;
 
 const portraitSrc = imageUrl(settings.portraitImage, 680);
@@ -217,7 +230,7 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 						<a href={`mailto:${operator.email}`}>{operator.email}</a>
 					</li>
 					<li>
-						<a href={telHref(operator.phone)}>{operator.phone}</a>
+						<a href={telHref(phone)}>{operator.phone}</a>
 					</li>
 					<!-- The WhatsApp line that used to sit here is the icon below now.
 					     The location is deliberately not the Impressum's address: § 5

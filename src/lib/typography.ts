@@ -1,3 +1,5 @@
+import { stegaClean } from '@sanity/client/stega';
+
 /**
  * The typefaces and the size steps the Studio can choose between.
  *
@@ -34,15 +36,25 @@ export const SIZE_SCALES = {
 export type SizeChoice = keyof typeof SIZE_SCALES;
 
 /**
+ * In preview the draft client encodes a document and field id into every string
+ * it returns, invisibly, which is what makes the Presentation overlay able to
+ * turn rendered text into a click-to-edit target. Harmless in prose; fatal to a
+ * lookup, because "brand" plus 160 invisible characters is not a key of
+ * FONT_STACKS. Cleaning here rather than at the call sites: these two functions
+ * are the only place either value is ever used as a key.
+ */
+const key = (choice: string | null | undefined): string => (choice ? stegaClean(choice) : '');
+
+/**
  * Both take whatever the CMS holds, including a value from a list entry that
  * has since been renamed or removed, and fall back rather than emitting
  * `undefined` into a style attribute.
  */
 export const fontStack = (choice: string | null | undefined): string =>
-	FONT_STACKS[choice as FontChoice] ?? FONT_STACKS.brand;
+	FONT_STACKS[key(choice) as FontChoice] ?? FONT_STACKS.brand;
 
 export const sizeScale = (choice: string | null | undefined): string =>
-	SIZE_SCALES[choice as SizeChoice] ?? SIZE_SCALES.medium;
+	SIZE_SCALES[key(choice) as SizeChoice] ?? SIZE_SCALES.medium;
 
 /**
  * The two roles the page has: the display face every heading uses, and the
