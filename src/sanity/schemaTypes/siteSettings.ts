@@ -72,12 +72,6 @@ export const siteSettings = defineType({
 			validation: (rule) => rule.required(),
 		}),
 		defineField({
-			name: 'heroCtaLabel',
-			title: 'Hero button label',
-			type: 'string',
-			validation: (rule) => rule.required().max(24),
-		}),
-		defineField({
 			name: 'portraitImage',
 			title: 'Portrait photo',
 			description:
@@ -120,31 +114,10 @@ export const siteSettings = defineType({
 			validation: (rule) => rule.required().max(40),
 		}),
 		defineField({
-			name: 'classesHeading',
-			title: 'Group classes section heading',
-			type: 'string',
-			validation: (rule) => rule.required().max(40),
-		}),
-		defineField({
 			name: 'servicesCtaLabel',
 			title: 'Service card button label',
 			description:
 				'One label for all four cards — the link behind it is per service. Leave it empty and the buttons read "Get started".',
-			type: 'string',
-			validation: (rule) => rule.max(30),
-		}),
-		defineField({
-			name: 'classesBody',
-			title: 'Group classes description',
-			description:
-				'The paragraph under the heading, above the button. Leave it empty and the sentence that is on the site today stays.',
-			type: 'text',
-			rows: 3,
-		}),
-		defineField({
-			name: 'classesCtaLabel',
-			title: 'Group classes button label',
-			description: 'Leave it empty and the button reads "Book a class".',
 			type: 'string',
 			validation: (rule) => rule.max(30),
 		}),
@@ -212,28 +185,12 @@ export const siteSettings = defineType({
 			options: { hotspot: true },
 		}),
 		defineField({
-			name: 'classesBackground',
-			title: 'Group classes section background',
-			description:
-				'Optional — behind the booking link. Leave it empty and the section stays plain black. The photo is darkened heavily so the text over it stays readable, so pick something with shape rather than detail. At least 1600px on the long edge; it is cropped to fill, so keep the subject near the centre.',
-			type: 'image',
-			options: { hotspot: true },
-		}),
-		defineField({
 			name: 'storiesBackground',
 			title: 'Reviews section background',
 			description:
 				'Optional — behind the client reviews. Leave it empty and the section stays plain black. The photo is darkened heavily so the text over it stays readable, so pick something with shape rather than detail. At least 1600px on the long edge; it is cropped to fill, so keep the subject near the centre.',
 			type: 'image',
 			options: { hotspot: true },
-		}),
-		defineField({
-			name: 'bookingUrl',
-			title: 'Cal.com booking link for group classes',
-			description:
-				'The public Cal.com event URL, e.g. https://cal.com/raul/group-class. Use that public link, NOT the app.cal.com/event-types/... address from the dashboard — that one is behind a login and visitors would hit a sign-in wall. Opens in a new tab: it is deliberately not embedded, because an embedded frame would send every visitor to Cal.com before they clicked anything.',
-			type: 'url',
-			validation: (rule) => rule.required().uri({ scheme: ['https'] }),
 		}),
 	],
 	preview: {

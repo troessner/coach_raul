@@ -22,7 +22,6 @@ const content: PageContent = {
 			asset: { _ref: 'image-hero-2000x1200-png' },
 			alt: 'Coach Raul Payares training with a client',
 		},
-		heroCtaLabel: 'Sign up now',
 		portraitImage: {
 			_type: 'image',
 			asset: { _ref: 'image-portrait-908x1210-png' },
@@ -37,18 +36,13 @@ const content: PageContent = {
 		// The common case: no section backgrounds, so every section stays on --bg.
 		aboutBackground: null,
 		servicesBackground: null,
-		classesBackground: null,
 		storiesBackground: null,
 		servicesHeading: 'Service',
 		// Deliberately not the query's fallback: a label left hardcoded in the
 		// markup would match that and pass.
 		servicesCtaLabel: 'Start now',
-		classesHeading: 'Group classes',
-		classesBody: 'Pick a time that suits you and book the slot.',
-		classesCtaLabel: 'Reserve a spot',
 		storiesHeading: 'Success stories',
 		connectHeading: 'Stay connected',
-		bookingUrl: 'https://example.com/pending-cal-com-event',
 	},
 	operator: {
 		name: 'Raul Payares',
@@ -216,7 +210,6 @@ describe('rendered home page', () => {
 
 		expect(section('about')).toContain(content.settings.aboutHeadingLines[1]);
 		expect(section('services')).toContain(content.settings.servicesHeading);
-		expect(section('classes')).toContain(content.settings.classesHeading);
 		expect(section('reviews')).toContain(content.settings.storiesHeading);
 		expect(section('contact')).toContain(content.settings.connectHeading);
 	});
@@ -238,22 +231,20 @@ describe('rendered home page', () => {
 		// anything left hardcoded behind it.
 		expect(html).toContain('Personal Training');
 		expect(html).toContain('Get stronger');
-		expect(html).toContain('Sign up now');
 	});
 
-	it('offers class booking as a plain link, never an embedded frame', () => {
-		// An embedded Cal.com (or YouTube) iframe fetches on page load and hands
-		// every visitor's IP to a third party before they chose to go there — the
-		// same exposure the self-hosted font exists to avoid. If the intro video
-		// lands as a bare iframe, this is meant to fail.
-		expect(html).toContain('id="classes"');
+	it('embeds no third-party frame', () => {
+		// An embedded iframe fetches on page load and hands every visitor's IP to
+		// a third party before they chose to go there — the same exposure the
+		// self-hosted font exists to avoid. If the intro video lands as a bare
+		// iframe, this is meant to fail.
 		expect(html).not.toMatch(/<iframe/);
 	});
 
 	it('labels every service button from the CMS', () => {
 		// One setting, four cards: the loop has to pass it down rather than each
 		// card carrying the word in its own markup.
-		const section = html.slice(html.indexOf('id="services"'), html.indexOf('id="classes"'));
+		const section = html.slice(html.indexOf('id="services"'), html.indexOf('id="reviews"'));
 		const labels = [...section.matchAll(/<a\b[^>]*class="cta"[^>]*>([^<]*)</g)].map((m) => m[1].trim());
 
 		expect(labels.length).toBe(content.services.length);
@@ -308,31 +299,6 @@ describe('rendered home page', () => {
 
 		expect(footer).toContain(content.operator.footerLocation);
 		expect(sparseHtml).not.toContain(content.operator.footerLocation);
-	});
-
-	it('takes the class description and button label from the CMS', () => {
-		// The same data-flow check as the URL below, for the two strings that
-		// were written into the markup until Raul asked to edit them: hardcoded
-		// copy renders perfectly and ignores every edit made in the Studio.
-		const section = html.slice(html.indexOf('id="classes"'), html.indexOf('id="reviews"'));
-
-		expect(section).toContain(content.settings.classesBody);
-		expect(section).toContain(content.settings.classesCtaLabel);
-	});
-
-	it('points the class CTA at the booking URL from the CMS, in a new tab', () => {
-		// Scoped to the section: a match anywhere in the document would also pass
-		// on a footer link, which is not what this is about.
-		const section = html.slice(html.indexOf('id="classes"'));
-		const cta = section.match(/<a\b[^>]*>/)?.[0] ?? '';
-
-		// Data flow, not configuration. A hardcoded cal.com link would render
-		// perfectly and silently ignore every edit Raul makes in the Studio.
-		expect(cta).toContain(`href="${content.settings.bookingUrl}"`);
-		// Leaving the page mid-funnel loses the visitor.
-		expect(cta).toContain('target="_blank"');
-		// Reverse tabnabbing: without it the opened tab can navigate this one.
-		expect(cta).toContain('rel="noopener');
 	});
 
 	it('ships no visual editing overlay outside preview', () => {
@@ -468,9 +434,7 @@ describe('a document missing the fields a later schema added', () => {
 
 	it('keeps the parts that do not depend on the missing fields', () => {
 		// The point of degrading rather than failing: everything else still works.
-		expect(sparseHtml).toContain(content.settings.heroCtaLabel);
 		expect(sparseHtml).toContain('Personal Training');
-		expect(sparseHtml).toContain(`href="${content.settings.bookingUrl}"`);
 		expect(sparseHtml).toContain('href="/impressum/"');
 	});
 
@@ -493,7 +457,7 @@ describe('section jump links', () => {
 	};
 
 	it('offers a link to every section', () => {
-		expect(navLinks()).toEqual(['about', 'services', 'classes', 'reviews', 'contact']);
+		expect(navLinks()).toEqual(['about', 'services', 'reviews', 'contact']);
 	});
 
 	it('points every link at a target that exists on the page', () => {
@@ -540,7 +504,7 @@ describe('section backgrounds', () => {
 
 	it('leaves the other sections untouched', () => {
 		// Proves each section reads its own field rather than one shared flag.
-		for (const id of ['services', 'classes', 'reviews']) {
+		for (const id of ['services', 'reviews']) {
 			expect(section(backgroundHtml, id)).not.toMatch(/<img[^>]*class="[^"]*section-photo/);
 		}
 	});

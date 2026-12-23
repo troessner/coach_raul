@@ -99,7 +99,6 @@ const siteSettings = {
 	_type: 'siteSettings',
 	heroTitleLines: ['Get stronger', 'Get healthier'],
 	heroSubLines: ['I offer personal & group training', 'designed to help you get', 'Stronger & Healthier'],
-	heroCtaLabel: 'Sign up now',
 	aboutHeadingLines: ['Meet', 'Coach Raul Payares'],
 	headingFont: 'brand',
 	headingSize: 'medium',
@@ -107,10 +106,6 @@ const siteSettings = {
 	bodySize: 'medium',
 	servicesHeading: 'Service',
 	servicesCtaLabel: 'Get started',
-	classesHeading: 'Group classes',
-	classesBody:
-		'Pick a time that suits you and book the slot — no account, no sign-up form. Booking opens in a new tab.',
-	classesCtaLabel: 'Book a class',
 	storiesHeading: 'Success stories',
 	connectHeading: 'Stay connected',
 	bioParagraphs: toBlocks(
@@ -121,7 +116,6 @@ const siteSettings = {
 		"I believe fitness is more than just physical transformation. It's about building discipline, confidence, mental resilience, and a healthier lifestyle.",
 		'My mission is simple: To help you build a stronger body, a stronger mind, and become the best version of yourself.',
 	),
-	bookingUrl: PENDING('cal-com-event'),
 };
 
 /**
