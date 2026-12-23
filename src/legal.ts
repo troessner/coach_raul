@@ -24,3 +24,24 @@
 export const telHref = (phone: string) => `tel:${phone.replace(/\(0\)/, '').replace(/\s/g, '')}`;
 
 export const whatsAppHref = (phone: string) => `https://wa.me/${phone.replace(/\(0\)/, '').replace(/\D/g, '')}`;
+
+/**
+ * Whether these two are worth turning into links at all.
+ *
+ * The operator document is seeded with loud `TODO:` placeholders and the
+ * Studio refuses to publish a real value over them until it validates — so
+ * between seeding and launch the footer holds strings that are not an email
+ * and not a number. `mailto:TODO: E-Mail-Adresse` opens a compose window
+ * addressed to nothing, and `whatsAppHref` strips every non-digit, which turns
+ * a placeholder into `https://wa.me/` — WhatsApp's homepage. That one is the
+ * reason this exists: it does not fail visibly, it just quietly goes somewhere
+ * else, so it reads as working to anyone checking the page.
+ *
+ * The same shape as the schema's own rules, deliberately. The schema stops a
+ * bad value being published; this stops one that is already stored from
+ * rendering as a link. A label typed in front of the value — "Phone: +49…" —
+ * fails both.
+ */
+export const isEmailAddress = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+
+export const isDiallable = (phone: string) => phone.trim().startsWith('+') && phone.replace(/\D/g, '').length >= 9;

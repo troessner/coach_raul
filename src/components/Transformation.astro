@@ -1,0 +1,96 @@
+---
+import { imageUrl } from '../lib/sanity';
+import type { Transformation } from '../lib/sanity';
+
+type Props = Transformation;
+
+const { name, before, after } = Astro.props;
+
+// Sanity's CDN resizes and negotiates webp, as everywhere else on this page.
+// Two photos share a card, so each is about a quarter of the shell.
+const pair = [
+	{ label: 'Before', image: before },
+	{ label: 'After', image: after },
+].map(({ label, image }) => ({
+	label,
+	alt: image?.alt ?? '',
+	src: imageUrl(image, 520),
+	srcset: [320, 520, 720].map((w) => `${imageUrl(image, w)} ${w}w`).join(', '),
+}));
+
+// Both photos or neither: one half of a before-and-after is not a result, it
+// is a photo of someone. The card drops out rather than making the claim.
+const complete = pair.every(({ src }) => src !== null);
+---
+
+{complete && (
+	<figure class="transformation">
+		<div class="pair">
+			{pair.map(({ label, alt, src, srcset }) => (
+				<div class="shot">
+					<img
+						class="photo"
+						src={src}
+						srcset={srcset}
+						sizes="(max-width: 520px) 45vw, (max-width: 1180px) 22vw, 240px"
+						alt={alt}
+						width="400"
+						height="500"
+						loading="lazy"
+						decoding="async"
+					/>
+					<!-- Visible text, not just the alt: the whole point of the pair is
+					     which photo is which, and a sighted visitor needs that too. -->
+					<span class="label">{label}</span>
+				</div>
+			))}
+		</div>
+		<figcaption class="name">{name}</figcaption>
+	</figure>
+)}
+
+<style>
+	.transformation {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.pair {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+
+	/* Side by side at every width, phones included. Stacking them would put the
+	   two halves of the comparison a scroll apart, which is the one thing a
+	   before-and-after cannot survive. */
+	.shot {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.photo {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+	}
+
+	.label {
+		color: var(--accent);
+		font-size: 0.65rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.name {
+		font-size: 0.7rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+</style>

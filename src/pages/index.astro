@@ -8,8 +8,9 @@ import SectionBackground from '../components/SectionBackground.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import Testimonial from '../components/Testimonial.astro';
+import Transformation from '../components/Transformation.astro';
 import { stegaClean } from '@sanity/client/stega';
-import { telHref, whatsAppHref } from '../legal';
+import { isDiallable, isEmailAddress, telHref, whatsAppHref } from '../legal';
 import { CONTENT_CACHE, setPageHeaders } from '../lib/headers';
 import { renderRichText } from '../lib/richText';
 import { DRAFT_COOKIE, getPageContent, imageUrl } from '../lib/sanity';
@@ -22,7 +23,7 @@ import gymWeights from '../assets/gym-weights.png';
 export const prerender = false;
 
 const preview = Astro.cookies.get(DRAFT_COOKIE)?.value === 'true';
-const { settings, operator, services, testimonials, socials } = await getPageContent(preview);
+const { settings, operator, services, testimonials, transformations, socials } = await getPageContent(preview);
 
 setPageHeaders(Astro.response.headers, preview, CONTENT_CACHE);
 
@@ -75,11 +76,17 @@ const SECTIONS = [
  */
 const phone = stegaClean(operator.phone);
 
+// An icon is only worth drawing if the value behind it makes a link that
+// works. A placeholder address and a placeholder number both render an icon
+// that looks live and goes nowhere — see isEmailAddress / isDiallable.
+const mailable = isEmailAddress(operator.email);
+const diallable = isDiallable(phone);
+
 const footerLinks = [
 	...socials,
-	{ network: 'email', label: 'E-Mail', href: `mailto:${operator.email}` },
-	{ network: 'whatsapp', label: 'WhatsApp', href: whatsAppHref(phone) },
-] as const;
+	...(mailable ? [{ network: 'email', label: 'E-Mail', href: `mailto:${operator.email}` }] : []),
+	...(diallable ? [{ network: 'whatsapp', label: 'WhatsApp', href: whatsAppHref(phone) }] : []),
+];
 
 const portraitSrc = imageUrl(settings.portraitImage, 680);
 const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitImage, w)} ${w}w`).join(', ');
@@ -182,6 +189,32 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 			</div>
 		</section>
 
+		<!-- The heading is the switch: no heading, no section. The challenge is
+		     the service Raul says brings most of his clients in, and it earns a
+		     band of its own rather than a quarter of the services row — but the
+		     copy, the photos and the pricing link are his, and a section that
+		     renders empty placeholders is worse than one that waits. -->
+		{settings.challengeHeading && (
+			<section class="section" id="challenge">
+				<div class="shell challenge">
+					<h2 class="display section-heading">{settings.challengeHeading}</h2>
+					{settings.challengeBody && <p class="challenge-body">{settings.challengeBody}</p>}
+					{transformations.length > 0 && (
+						<div class="transformation-grid">
+							{transformations.map((transformation) => (
+								<Transformation {...transformation} />
+							))}
+						</div>
+					)}
+					{settings.challengeUrl && (
+						<a class="cta" href={settings.challengeUrl}>
+							{settings.challengeCtaLabel}
+						</a>
+					)}
+				</div>
+			</section>
+		)}
+
 		<section class="section" id="reviews">
 			<SectionBackground image={settings.storiesBackground} />
 			<div class="shell stories">
@@ -211,12 +244,10 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 			<div class="footer-connect">
 				<h2 class="display footer-heading">{settings.connectHeading}</h2>
 				<ul class="contact">
-					<li>
-						<a href={`mailto:${operator.email}`}>{operator.email}</a>
-					</li>
-					<li>
-						<a href={telHref(phone)}>{operator.phone}</a>
-					</li>
+					<!-- The text stays either way: a visible placeholder is how Raul
+					     sees the field is still unfilled. Only the link is withheld. -->
+					<li>{mailable ? <a href={`mailto:${operator.email}`}>{operator.email}</a> : operator.email}</li>
+					<li>{diallable ? <a href={telHref(phone)}>{operator.phone}</a> : operator.phone}</li>
 					<!-- The WhatsApp line that used to sit here is the icon below now.
 					     The location is deliberately not the Impressum's address: § 5
 					     DDG needs the street there, and nobody wants it in a footer. -->
@@ -443,6 +474,33 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 		gap: clamp(2rem, 5vw, 4rem);
 	}
 
+	/* ---------- 90-day challenge ---------- */
+	.challenge {
+		padding-block: clamp(3rem, 8vw, 6rem);
+	}
+
+	.challenge h2 {
+		margin-bottom: 1.5rem;
+	}
+
+	.challenge-body {
+		max-width: 60ch;
+		margin: 0 0 clamp(2rem, 5vw, 3rem);
+		color: var(--muted);
+		font-size: calc(0.82rem * var(--body-scale));
+		line-height: 1.75;
+	}
+
+	/* Two people up, like the reviews: a pair of photos plus a name needs about
+	   half the shell before the photos get too small to show a change. */
+	.transformation-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: clamp(2rem, 5vw, 4rem);
+		align-items: start;
+		margin-bottom: clamp(2rem, 5vw, 3rem);
+	}
+
 	/* ---------- success stories ---------- */
 	.stories {
 		padding-block: clamp(3rem, 8vw, 6rem) clamp(5rem, 12vw, 9rem);
@@ -553,7 +611,8 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 
 	@media (max-width: 520px) {
 		.service-grid,
-		.story-grid {
+		.story-grid,
+		.transformation-grid {
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
