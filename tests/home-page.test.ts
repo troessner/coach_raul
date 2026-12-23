@@ -41,6 +41,12 @@ const content: PageContent = {
 		// Deliberately not the query's fallback: a label left hardcoded in the
 		// markup would match that and pass.
 		servicesCtaLabel: 'Start now',
+		// Off, as it is on the live site: the challenge copy, photos and pricing
+		// link are Raul's to supply, and the section waits for them.
+		challengeHeading: null,
+		challengeBody: null,
+		challengeCtaLabel: 'Get started',
+		challengeUrl: null,
 		storiesHeading: 'Success stories',
 		connectHeading: 'Stay connected',
 	},
@@ -66,6 +72,7 @@ const content: PageContent = {
 			photo: { _type: 'image', asset: { _ref: 'image-abc-800x1200-png' }, alt: 'Client name' },
 		},
 	],
+	transformations: [],
 	socials: [{ network: 'instagram', label: 'Instagram', href: 'https://example.com/pending-instagram' }],
 };
 
@@ -95,6 +102,9 @@ let previewHtml = '';
 let sparseHtml = '';
 let backgroundHtml = '';
 let typographyHtml = '';
+let challengeHtml = '';
+let withoutUrl = '';
+let placeholderContact = '';
 let stegaHtml = '';
 let response: Response;
 
@@ -154,6 +164,50 @@ beforeAll(async () => {
 		settings: { ...content.settings, bodySize: 'small', bodyFont: 'serif', headingSize: 'large' },
 	};
 	typographyHtml = await container.renderToString(Index, { request: new Request('https://coach-raul.test/') });
+
+	// The challenge section once Raul has filled it in: copy, a pricing link and
+	// two people — one of whom has only half a before-and-after.
+	current = {
+		...content,
+		settings: {
+			...content.settings,
+			challengeHeading: '90-Day Transformation Challenge',
+			challengeBody: 'Ninety days, start to finish.',
+			challengeCtaLabel: 'See the plan',
+			challengeUrl: 'https://example.com/pending-challenge-plan',
+		},
+		transformations: [
+			{
+				name: 'Mani',
+				before: { _type: 'image', asset: { _ref: 'image-m1-800x1000-png' }, alt: 'Mani before' },
+				after: { _type: 'image', asset: { _ref: 'image-m2-800x1000-png' }, alt: 'Mani after' },
+			},
+			{
+				name: 'Half a pair',
+				before: { _type: 'image', asset: { _ref: 'image-h1-800x1000-png' }, alt: 'Before' },
+				after: null,
+			},
+		],
+	};
+	challengeHtml = await container.renderToString(Index, { request: new Request('https://coach-raul.test/') });
+
+	// Heading written, pricing link not yet — the state between "I have the
+	// copy" and "I have somewhere to send them".
+	current = {
+		...content,
+		settings: { ...content.settings, challengeHeading: '90-Day Transformation Challenge', challengeUrl: null },
+	};
+	withoutUrl = await container.renderToString(Index, { request: new Request('https://coach-raul.test/') });
+
+	// The operator document exactly as the live dataset holds it: seeded
+	// placeholders published, and the values Raul typed sitting in a draft the
+	// schema will not let him publish because he put the field labels in front
+	// of them. Both shapes reach the page; neither makes a usable link.
+	current = {
+		...content,
+		operator: { ...content.operator, email: 'E-Mail: raul@example.com', phone: 'TODO: Telefonnummer' },
+	};
+	placeholderContact = await container.renderToString(Index, { request: new Request('https://coach-raul.test/') });
 
 	// What the draft client actually returns in preview: every string carries an
 	// invisible document and field id. The page has to survive it — and a value
@@ -233,6 +287,44 @@ describe('rendered home page', () => {
 		expect(html).toContain('Get stronger');
 	});
 
+	it('leaves the 90-day challenge section off the page until it has a heading', () => {
+		// The copy, the photos and the pricing link are Raul's. Rendering an
+		// empty band in the meantime puts a hole in the page he cannot see the
+		// cause of; the heading is the one switch that controls all of it.
+		expect(html).not.toContain('id="challenge"');
+		expect(html).not.toContain('class="transformation-grid"');
+	});
+
+	it('renders the 90-day challenge from the CMS once the heading is set', () => {
+		const section = challengeHtml.slice(challengeHtml.indexOf('id="challenge"'), challengeHtml.indexOf('id="reviews"'));
+
+		expect(section).toContain('90-Day Transformation Challenge');
+		expect(section).toContain('Ninety days, start to finish.');
+		// Data flow, not configuration: a label or URL left in the markup would
+		// render perfectly and ignore every edit made in the Studio.
+		expect(section).toContain('href="https://example.com/pending-challenge-plan"');
+		expect(section).toContain('See the plan');
+		// Below the services it describes, above the reviews.
+		expect(challengeHtml.indexOf('id="services"')).toBeLessThan(challengeHtml.indexOf('id="challenge"'));
+	});
+
+	it('drops a before-and-after that is missing one of its two photos', () => {
+		// Half a pair is a photo of someone, not a result. It says "before"
+		// beside nothing and implies the rest.
+		const section = challengeHtml.slice(challengeHtml.indexOf('id="challenge"'), challengeHtml.indexOf('id="reviews"'));
+
+		expect(section).toContain('Mani');
+		expect(section).not.toContain('Half a pair');
+		expect(section.match(/>Before</g) ?? []).toHaveLength(1);
+		expect(section.match(/>After</g) ?? []).toHaveLength(1);
+	});
+
+	it('hides the challenge button rather than pointing it nowhere', () => {
+		// The heading can be filled in before the pricing page exists.
+		expect(withoutUrl).toContain('id="challenge"');
+		expect(withoutUrl).not.toContain('See the plan');
+	});
+
 	it('embeds no third-party frame', () => {
 		// An embedded iframe fetches on page load and hands every visitor's IP to
 		// a third party before they chose to go there — the same exposure the
@@ -289,6 +381,29 @@ describe('rendered home page', () => {
 		// Icon-only links: without these they are announced as "link".
 		expect(socials).toContain('aria-label="E-Mail"');
 		expect(socials).toContain('aria-label="WhatsApp"');
+	});
+
+	it('withholds the mail and WhatsApp icons when there is nothing to link to', () => {
+		// The WhatsApp one is why this exists: whatsAppHref keeps only digits, so
+		// a placeholder number produces `https://wa.me/`, which opens WhatsApp's
+		// own homepage instead of failing. It reads as working.
+		const socials = placeholderContact.slice(placeholderContact.indexOf('<ul class="socials"'));
+
+		expect(socials).not.toContain('href="https://wa.me/"');
+		expect(socials).not.toContain('aria-label="WhatsApp"');
+		expect(socials).not.toContain('aria-label="E-Mail"');
+		// The profiles beside them are unaffected.
+		expect(socials).toContain('aria-label="Instagram"');
+	});
+
+	it('keeps the placeholder visible as text while withholding the link', () => {
+		// Raul has to be able to see the field is still unfilled. Dropping the
+		// line would hide the one thing that tells him.
+		const footer = placeholderContact.slice(placeholderContact.indexOf('id="contact"'));
+
+		expect(footer).toContain('TODO: Telefonnummer');
+		expect(footer).not.toContain('href="tel:TODO');
+		expect(footer).not.toContain('href="mailto:E-Mail:');
 	});
 
 	it('shows the footer location, and nothing where there is none', () => {

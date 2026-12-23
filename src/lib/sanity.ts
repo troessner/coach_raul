@@ -153,6 +153,15 @@ export interface SiteSettings {
 	storiesBackground: SanityImageSource | null;
 	servicesHeading: string;
 	servicesCtaLabel: string;
+	/**
+	 * The 90-day challenge section. `challengeHeading` empty means the section
+	 * is not on the page at all: the copy and the before-and-after photos are
+	 * Raul's to write and shoot, and a half-filled section is worse than none.
+	 */
+	challengeHeading: string | null;
+	challengeBody: string | null;
+	challengeCtaLabel: string;
+	challengeUrl: string | null;
 	storiesHeading: string;
 	connectHeading: string;
 }
@@ -187,6 +196,13 @@ export interface Testimonial {
 	photo: ImageWithAlt | null;
 }
 
+/** One person's before-and-after pair in the 90-day challenge section. */
+export interface Transformation {
+	name: string;
+	before: ImageWithAlt | null;
+	after: ImageWithAlt | null;
+}
+
 export interface Social {
 	/** One of the keys SocialLinks draws, plus a stega payload in preview. It
 	 *  resolves the glyph itself and skips a network it has none for. */
@@ -200,6 +216,7 @@ export interface PageContent {
 	operator: Operator;
 	services: Service[];
 	testimonials: Testimonial[];
+	transformations: Transformation[];
 	socials: Social[];
 }
 
@@ -241,7 +258,7 @@ export const requireRows = <T>(rows: T[], what: string): T[] => {
 export const getPageContent = async (preview: boolean): Promise<PageContent> => {
 	const client = getClient(preview);
 
-	const [settings, operator, services, testimonials, socials] = await Promise.all([
+	const [settings, operator, services, testimonials, transformations, socials] = await Promise.all([
 		// coalesce(..., []) on every array: a field added to the schema does not
 		// exist on documents written before it, and `.map` of undefined throws
 		// while the page is still assembling — a 500 for a field nobody has
@@ -266,6 +283,10 @@ export const getPageContent = async (preview: boolean): Promise<PageContent> => 
 				storiesBackground,
 				servicesHeading,
 				"servicesCtaLabel": coalesce(servicesCtaLabel, "Get started"),
+				"challengeHeading": coalesce(challengeHeading, null),
+				"challengeBody": coalesce(challengeBody, null),
+				"challengeCtaLabel": coalesce(challengeCtaLabel, "Get started"),
+				"challengeUrl": coalesce(challengeUrl, null),
 				storiesHeading,
 				connectHeading
 			}`,
@@ -273,6 +294,9 @@ export const getPageContent = async (preview: boolean): Promise<PageContent> => 
 		client.fetch<Operator | null>(OPERATOR_QUERY),
 		client.fetch<Service[]>(`*[_type == "service"]|order(order asc){title, body, href}`),
 		client.fetch<Testimonial[]>(`*[_type == "testimonial"]|order(order asc){quote, name, photo}`),
+		// No requireRows: an empty gallery is the normal state until Raul uploads
+		// the first pair, and the section renders without it.
+		client.fetch<Transformation[]>(`*[_type == "transformation"]|order(order asc){name, before, after}`),
 		client.fetch<Social[]>(`*[_type == "social"]|order(order asc){network, label, href}`),
 	]);
 
@@ -289,6 +313,7 @@ export const getPageContent = async (preview: boolean): Promise<PageContent> => 
 		operator,
 		services: requireRows(services, 'services'),
 		testimonials: requireRows(testimonials, 'testimonials'),
+		transformations,
 		socials,
 	};
 };

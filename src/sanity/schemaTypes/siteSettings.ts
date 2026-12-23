@@ -122,6 +122,36 @@ export const siteSettings = defineType({
 			validation: (rule) => rule.max(30),
 		}),
 		defineField({
+			name: 'challengeHeading',
+			title: '90-day challenge section heading',
+			description:
+				'Leave it empty and the whole challenge section stays off the page — heading, photos and button. That is how to hide the section until the copy and the photos are ready.',
+			type: 'string',
+			validation: (rule) => rule.max(60),
+		}),
+		defineField({
+			name: 'challengeBody',
+			title: '90-day challenge description',
+			description: 'The paragraph under the heading, above the before-and-after photos.',
+			type: 'text',
+			rows: 4,
+		}),
+		defineField({
+			name: 'challengeCtaLabel',
+			title: '90-day challenge button label',
+			description: 'Leave it empty and the button reads "Get started".',
+			type: 'string',
+			validation: (rule) => rule.max(30),
+		}),
+		defineField({
+			name: 'challengeUrl',
+			title: '90-day challenge button link',
+			description:
+				'Where the button goes: the page or Stripe link with the plan and the pricing. Leave it empty and no button is shown, which is better than one that goes nowhere.',
+			type: 'url',
+			validation: (rule) => rule.uri({ scheme: ['https'] }),
+		}),
+		defineField({
 			name: 'storiesHeading',
 			title: 'Reviews section heading',
 			type: 'string',

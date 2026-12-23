@@ -43,6 +43,8 @@ not a move to another platform.
 - [x] "Meet Coach Raul Payares" bio section
 - [x] Four service cards (Personal Training, Nutrition, Mindset, 90-Day Challenge)
 - [x] Reviews grid (4 testimonials)
+- [x] 90-day challenge section with before-and-after photos — built, and off the page until Raul
+      writes the heading (see the launch checklist)
 - [x] Footer with logo, "Stay connected", social icons and legal links
 - [x] Impressum and Datenschutzerklärung (German, as the law requires) — details still placeholders
 - [x] Contact links in the footer — email, phone, WhatsApp — details still placeholders
@@ -83,6 +85,14 @@ placeholder-link gate, which cannot be a test (see below):
       the gate shows up where he works
 - [ ] The Kursbuchung section of `datenschutz.astro` is removed or rewritten: it names Cal.com as a
       processor for a booking this site no longer offers (see the TODOs in its frontmatter)
+- [ ] The 90-day challenge section has its heading, description, before-and-after photos and a
+      button link. This is **CMS content, not code** — the section is absent until
+      `siteSettings.challengeHeading` is filled in, and each `transformation` document needs both
+      of its photos or it is skipped
+- [ ] The footer's mail and WhatsApp icons are back. They are withheld while
+      `operator.email` and `operator.phone` are placeholders, because a placeholder number
+      produces `https://wa.me/` — WhatsApp's homepage, which looks like a working link. Filling
+      both fields in the Studio brings both icons back; no deploy
 - [ ] Every CTA points at a real Stripe Payment Link instead of `#`
 - [ ] Real testimonials replace the Canva placeholder copy and stock portraits
 - [ ] Each social icon links to a real profile
@@ -196,13 +206,14 @@ optional, and emits no island at all. It must be `<VisualEditing enabled={previe
 
 ### What is editable
 
-| Document       | Holds                                                                                                                                                                                                                                                                    |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `siteSettings` | Hero headline and subline (one entry per line), hero photo, button label, bio portrait, bio (rich text), the typeface and size of the page's headings and of its body text, every section heading, the service card button label, optional per-section background photos |
-| `operator`     | Legal and contact details — name, address, the footer's location line, phone, email, VAT ID                                                                                                                                                                              |
-| `service`      | The four service cards — title, body, Stripe link, position                                                                                                                                                                                                              |
-| `testimonial`  | Reviews — quote (rich text), client name, photo, position                                                                                                                                                                                                                |
-| `social`       | Footer profile icons — network, accessible label, profile URL, position. The mail and WhatsApp icons beside them are built from `operator`, not from documents here                                                                                                      |
+| Document         | Holds                                                                                                                                                                                                                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `siteSettings`   | Hero headline and subline (one entry per line), hero photo, button label, bio portrait, bio (rich text), the typeface and size of the page's headings and of its body text, every section heading, the service card button label, optional per-section background photos, the 90-day challenge's heading, description, button label and link |
+| `operator`       | Legal and contact details — name, address, the footer's location line, phone, email, VAT ID                                                                                                                                                                                                                                                  |
+| `service`        | The four service cards — title, body, Stripe link, position                                                                                                                                                                                                                                                                                  |
+| `testimonial`    | Reviews — quote (rich text), client name, photo, position                                                                                                                                                                                                                                                                                    |
+| `transformation` | 90-day challenge before-and-after pairs — name, before photo, after photo, position                                                                                                                                                                                                                                                          |
+| `social`         | Footer profile icons — network, accessible label, profile URL, position. The mail and WhatsApp icons beside them are built from `operator`, not from documents here                                                                                                                                                                          |
 
 ### Section backgrounds
 
