@@ -50,7 +50,6 @@ const heroSrcset = [640, 1024, 1600].map((w) => `${imageUrl(settings.heroImage, 
 const SECTIONS = [
 	{ id: 'about', label: 'About' },
 	{ id: 'services', label: 'Services' },
-	{ id: 'classes', label: 'Classes' },
 	{ id: 'reviews', label: 'Reviews' },
 	{ id: 'contact', label: 'Contact' },
 ] as const;
@@ -134,9 +133,6 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 						</Fragment>
 					))}
 				</p>
-				<a class="cta" href="#classes">
-					{settings.heroCtaLabel}
-				</a>
 			</div>
 		</div>
 	</header>
@@ -183,17 +179,6 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 						<ServiceCard {...service} ctaLabel={settings.servicesCtaLabel} />
 					))}
 				</div>
-			</div>
-		</section>
-
-		<section class="section" id="classes">
-			<SectionBackground image={settings.classesBackground} />
-			<div class="shell classes">
-				<h2 class="display section-heading">{settings.classesHeading}</h2>
-				<p class="classes-body">{settings.classesBody}</p>
-				<a class="cta" href={settings.bookingUrl} rel="noopener noreferrer" target="_blank">
-					{settings.classesCtaLabel}
-				</a>
 			</div>
 		</section>
 
@@ -336,7 +321,7 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 	}
 
 	.hero-sub {
-		margin: 1.5rem 0 2.25rem;
+		margin: 1.5rem 0 0;
 		font-size: calc(clamp(0.9rem, 2vw, 1.05rem) * var(--body-scale));
 		font-weight: 300;
 		line-height: 1.6;
@@ -456,23 +441,6 @@ const portraitSrcset = [400, 680, 900].map((w) => `${imageUrl(settings.portraitI
 	.story-grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: clamp(2rem, 5vw, 4rem);
-	}
-
-	/* ---------- classes ---------- */
-	.classes {
-		padding-block: clamp(3rem, 8vw, 6rem);
-	}
-
-	.classes h2 {
-		margin-bottom: 1.5rem;
-	}
-
-	.classes-body {
-		max-width: 46ch;
-		margin: 0 0 2.25rem;
-		color: var(--muted);
-		font-size: calc(0.82rem * var(--body-scale));
-		line-height: 1.75;
 	}
 
 	/* ---------- success stories ---------- */

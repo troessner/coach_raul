@@ -19,12 +19,15 @@ user accounts — that decision is what keeps the stack this small.
 | Styling         | **Plain scoped CSS**     | One page didn't justify Tailwind. Tokens in `Layout.astro`       |
 | Content editing | **Sanity**               | Studio at `/studio`; publish is live immediately, no deploy      |
 | Payments        | **Stripe Payment Links** | Hosted checkout, no backend, no webhooks, no card data           |
-| Booking         | **Cal.com**              | Linked, not embedded — an iframe would leak visitor IPs on load  |
 | Contact         | **`mailto:` / WhatsApp** | No backend to post a form to, and nothing yet needs one          |
 | Hosting         | **Cloudflare Workers**   | Home page and legal pages render per request; the rest is static |
-| Database        | **None**                 | Stripe, Cal.com and Sanity each hold their own state             |
+| Database        | **None**                 | Stripe and Sanity each hold their own state                      |
 
-Class signups go through Cal.com rather than a form writing to our own database. Cal.com enforces
+Group classes are **not on this site**. The section and its Cal.com link were removed in December
+2026; classes get their own site later, and the research that was done for them is kept in the
+[class booking runbook](#class-booking-calcom-for-the-separate-classes-site) below. The reasoning
+behind choosing Cal.com holds wherever it lands: class signups go through Cal.com rather than a
+form writing to our own database. Cal.com enforces
 seats per slot, sends the confirmations and reminders, syncs Raul's calendar, gives him a dashboard
 he can read without us, and exports CSV when we want the numbers. A self-built version would mean a
 server runtime, a database, a capacity check that must not double-book under concurrency, spam
@@ -36,12 +39,11 @@ not a move to another platform.
 
 ### Built
 
-- [x] Hero with headline, subline and primary CTA
+- [x] Hero with headline and subline
 - [x] "Meet Coach Raul Payares" bio section
 - [x] Four service cards (Personal Training, Nutrition, Mindset, 90-Day Challenge)
 - [x] Reviews grid (4 testimonials)
 - [x] Footer with logo, "Stay connected", social icons and legal links
-- [x] Group classes section linking out to Cal.com booking — link still the seeded `example.com` placeholder
 - [x] Impressum and Datenschutzerklärung (German, as the law requires) — details still placeholders
 - [x] Contact links in the footer — email, phone, WhatsApp — details still placeholders
 - [x] Self-hosted Archivo — no request leaves the visitor's browser for a Google domain
@@ -56,7 +58,7 @@ not a move to another platform.
 
 | #   | Feature             | Plan                                                                                                               |
 | --- | ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 1   | Registrations       | Answered: class slot booking, via Cal.com seats. Section built; needs the real event link                          |
+| 1   | Registrations       | Moved off this site — class booking gets its own site. Runbook kept below                                          |
 | 2   | Payment links       | One Stripe Payment Link per service, wired to each `GET STARTED`                                                   |
 | 3   | Intro video         | Section between hero and bio; YouTube/Vimeo embed                                                                  |
 | 4   | Real client reviews | Replace the Canva placeholder copy and stock photos                                                                |
@@ -79,11 +81,8 @@ placeholder-link gate, which cannot be a test (see below):
       unusable without them. This is **CMS content, not code** (Legal & contact details in the
       Studio). The schema marks the document invalid until the `TODO:` placeholders are gone, so
       the gate shows up where he works
-- [ ] `siteSettings.bookingUrl` holds the real Cal.com event link instead of the `example.com`
-      placeholder. This is **CMS content, not code** — Raul pastes it in the Studio and it is live
-      within ~60s. See the Cal.com runbook below
-- [ ] The Art. 28 AVV with Cal.com is signed, and the Kursbuchung section of `datenschutz.astro`
-      matches reality (see the TODOs in its frontmatter)
+- [ ] The Kursbuchung section of `datenschutz.astro` is removed or rewritten: it names Cal.com as a
+      processor for a booking this site no longer offers (see the TODOs in its frontmatter)
 - [ ] Every CTA points at a real Stripe Payment Link instead of `#`
 - [ ] Real testimonials replace the Canva placeholder copy and stock portraits
 - [ ] Each social icon links to a real profile
@@ -197,13 +196,13 @@ optional, and emits no island at all. It must be `<VisualEditing enabled={previe
 
 ### What is editable
 
-| Document       | Holds                                                                                                                                                                                                                                                                                                                              |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `siteSettings` | Hero headline and subline (one entry per line), hero photo, button label, bio portrait, bio (rich text), the typeface and size of the page's headings and of its body text, every section heading, the service and group-classes button labels, the group-classes description, optional per-section background photos, booking URL |
-| `operator`     | Legal and contact details — name, address, the footer's location line, phone, email, VAT ID                                                                                                                                                                                                                                        |
-| `service`      | The four service cards — title, body, Stripe link, position                                                                                                                                                                                                                                                                        |
-| `testimonial`  | Reviews — quote (rich text), client name, photo, position                                                                                                                                                                                                                                                                          |
-| `social`       | Footer profile icons — network, accessible label, profile URL, position. The mail and WhatsApp icons beside them are built from `operator`, not from documents here                                                                                                                                                                |
+| Document       | Holds                                                                                                                                                                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `siteSettings` | Hero headline and subline (one entry per line), hero photo, button label, bio portrait, bio (rich text), the typeface and size of the page's headings and of its body text, every section heading, the service card button label, optional per-section background photos |
+| `operator`     | Legal and contact details — name, address, the footer's location line, phone, email, VAT ID                                                                                                                                                                              |
+| `service`      | The four service cards — title, body, Stripe link, position                                                                                                                                                                                                              |
+| `testimonial`  | Reviews — quote (rich text), client name, photo, position                                                                                                                                                                                                                |
+| `social`       | Footer profile icons — network, accessible label, profile URL, position. The mail and WhatsApp icons beside them are built from `operator`, not from documents here                                                                                                      |
 
 ### Section backgrounds
 
@@ -355,7 +354,7 @@ the build never queries Sanity, because every CMS-driven page renders per reques
 ### Placeholder links
 
 The seed writes reserved `example.com` URLs rather than `#` for every link that does not exist yet
-(Stripe, Cal.com, social profiles). A `#` renders as a button that looks live and does nothing;
+(Stripe, social profiles). A `#` renders as a button that looks live and does nothing;
 `example.com` is visibly unfinished.
 
 **No test can gate these.** The home page renders from a mocked fixture, so the live Sanity value
@@ -364,10 +363,10 @@ which gates nothing. That is why `it.todo('replaces every example.com placeholde
 a todo and should stay one.
 
 The gate that works is a GROQ query. Paste it into the Studio's **Vision** tool before launch; it
-covers the booking link, the four Stripe links and the four social URLs at once:
+covers the four Stripe links and the four social URLs at once:
 
 ```groq
-*[defined(bookingUrl) && bookingUrl match "*example.com*"] + *[defined(href) && href match "*example.com*"]
+*[defined(href) && href match "*example.com*"]
 ```
 
 An empty result means the gate passed.
@@ -416,14 +415,16 @@ None of these are blocked on engineering:
 - A Stripe account, plus the price of each service
 - The intro video
 - A replacement hero photo (see the launch checklist)
-- A Cal.com account with the class event type configured, the public event URL, and the signed
-  Art. 28 AVV — see the runbook below
 
-## Class booking (Cal.com)
+## Class booking (Cal.com), for the separate classes site
+
+**Not wired up here.** This site had a group-classes section linking out to Cal.com; it was removed
+in December 2026 and classes get their own site. The runbook below is kept because the research in
+it — what the free plan does and does not allow, and the navigation Cal.com's own docs get wrong —
+is what that build will need, and none of it is written down anywhere else.
 
 Registration is a link out to a Cal.com event. Cal.com owns the schedule, the seat count, the
-confirmations and the cancellations; this site owns one `<a>`. The URL is CMS content
-(`siteSettings.bookingUrl`), so changing it needs no deploy.
+confirmations and the cancellations; the site owns one `<a>`.
 
 ### Do not turn on "Recurring"
 

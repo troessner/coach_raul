@@ -126,7 +126,6 @@ export interface SiteSettings {
 	heroTitleLines: string[];
 	heroSubLines: string[];
 	heroImage: ImageWithAlt | null;
-	heroCtaLabel: string;
 	portraitImage: ImageWithAlt | null;
 	/** Rich text, or the plain strings pre-migration documents still hold. */
 	bioParagraphs: RichText;
@@ -151,17 +150,11 @@ export interface SiteSettings {
 	/** Optional per-section backgrounds. Absent means the section stays on --bg. */
 	aboutBackground: SanityImageSource | null;
 	servicesBackground: SanityImageSource | null;
-	classesBackground: SanityImageSource | null;
 	storiesBackground: SanityImageSource | null;
 	servicesHeading: string;
 	servicesCtaLabel: string;
-	classesHeading: string;
-	/** Both fall back in the query to the copy that was hardcoded before them. */
-	classesBody: string;
-	classesCtaLabel: string;
 	storiesHeading: string;
 	connectHeading: string;
-	bookingUrl: string;
 }
 
 /**
@@ -261,7 +254,6 @@ export const getPageContent = async (preview: boolean): Promise<PageContent> => 
 				"heroTitleLines": coalesce(heroTitleLines, []),
 				"heroSubLines": coalesce(heroSubLines, []),
 				heroImage,
-				heroCtaLabel,
 				portraitImage,
 				"bioParagraphs": coalesce(bioParagraphs, []),
 				"aboutHeadingLines": coalesce(aboutHeadingLines, []),
@@ -271,16 +263,11 @@ export const getPageContent = async (preview: boolean): Promise<PageContent> => 
 				"bodySize": coalesce(bodySize, bioTextSize, "medium"),
 				aboutBackground,
 				servicesBackground,
-				classesBackground,
 				storiesBackground,
 				servicesHeading,
 				"servicesCtaLabel": coalesce(servicesCtaLabel, "Get started"),
-				classesHeading,
-				"classesBody": coalesce(classesBody, "Pick a time that suits you and book the slot — no account, no sign-up form. Booking opens in a new tab."),
-				"classesCtaLabel": coalesce(classesCtaLabel, "Book a class"),
 				storiesHeading,
-				connectHeading,
-				bookingUrl
+				connectHeading
 			}`,
 		),
 		client.fetch<Operator | null>(OPERATOR_QUERY),
